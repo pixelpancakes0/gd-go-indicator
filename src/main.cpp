@@ -79,7 +79,7 @@ struct GoIndicatorPauseLayer final : geode::Modify<GoIndicatorPauseLayer, PauseL
         if (!menu) {
             auto winWidth = cocos2d::CCDirector::sharedDirector()->getWinSize().width;
             for (auto* child : geode::cocos::CCArrayExt<cocos2d::CCNode*>(this->getChildren())) {
-                if (cocos2d::typeinfo_cast<cocos2d::CCMenu*>(child)) {
+                if (geode::cast::typeinfo_cast<cocos2d::CCMenu*>(child)) {
                     for (auto* item : geode::cocos::CCArrayExt<cocos2d::CCNode*>(child->getChildren())) {
                         auto worldPos = child->convertToWorldSpace(item->getPosition());
                         if (worldPos.x > winWidth * 0.8f && worldPos.y > 100.f) {
