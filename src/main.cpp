@@ -75,9 +75,22 @@ struct GoIndicatorPauseLayer final : geode::Modify<GoIndicatorPauseLayer, PauseL
         auto pl = PlayLayer::get();
         if (!pl || !pl->m_level || pl->m_level->isPlatformer()) return;
 
-        auto menu = this->getChildByID("right-button-menu");
-        if (!menu) menu = this->getChildByID("left-button-menu");
-        if (!menu) menu = this->getChildByID("bottom-button-menu");
+        cocos2d::CCNode* menu = this->getChildByID("right-button-menu");
+        if (!menu) {
+            auto winWidth = cocos2d::CCDirector::sharedDirector()->getWinSize().width;
+            for (auto* child : geode::cocos::CCArrayExt<cocos2d::CCNode*>(this->getChildren())) {
+                if (cocos2d::typeinfo_cast<cocos2d::CCMenu*>(child)) {
+                    for (auto* item : geode::cocos::CCArrayExt<cocos2d::CCNode*>(child->getChildren())) {
+                        auto worldPos = child->convertToWorldSpace(item->getPosition());
+                        if (worldPos.x > winWidth * 0.8f && worldPos.y > 100.f) {
+                            menu = child;
+                            break;
+                        }
+                    }
+                }
+                if (menu) break;
+            }
+        }
         if (!menu) return;
 
         auto btnSprite = geode::CircleButtonSprite::createWithSprite("button-icon.png"_spr, 1.f,
@@ -87,7 +100,21 @@ struct GoIndicatorPauseLayer final : geode::Modify<GoIndicatorPauseLayer, PauseL
         btnSprite->setScale(1.2f);
         auto btn = CCMenuItemSpriteExtra::create(btnSprite, this, menu_selector(GoIndicatorPauseLayer::onAddIndicator));
         btn->setID("indicators-list"_spr);
-        menu->addChild(btn);
-        menu->updateLayout();
+
+        if (menu->getLayout()) {
+            menu->addChild(btn);
+            menu->updateLayout();
+        } else {
+            float lowestY = 9999.f;
+            float targetX = 0.f;
+            for (auto* item : geode::cocos::CCArrayExt<cocos2d::CCNode*>(menu->getChildren())) {
+                if (item->getPositionY() < lowestY) {
+                    lowestY = item->getPositionY();
+                    targetX = item->getPositionX();
+                }
+            }
+            btn->setPosition({ targetX, lowestY - 36.f });
+            menu->addChild(btn);
+        }
     }
 };
